@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gm/ID 器件查表 · 最终版</title>
+<style>
+:root { color-scheme: light; --ink:#142525; --muted:#526463; --line:#d8e3e0; --paper:#fff;
+  --field:#f7faf9; --accent:#087466; --dark:#073d36; --soft:#e4f3ee; }
+* { box-sizing:border-box; }
+body { margin:0; background:#eff4f2; color:var(--ink); font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif; }
+button, input, select { font:inherit; }
+button { cursor:pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #4db6a4; outline-offset:3px; }
+header { background:#123832; color:#fff; }
+.top { padding:24px 28px; max-width:1230px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.top p { color:#b7d2ca; margin:2px 0 0; font-size:13px; }
+h1,h2,h3 { margin:0; }
+h1 { font-size:29px; line-height:1.2; letter-spacing:-.02em; }
+.tech { color:#d6efe7; font:13px Consolas,monospace; border:1px solid #58756d; border-radius:7px; padding:9px 12px; }
+main { max-width:1230px; margin:auto; padding:28px; display:grid; grid-template-columns:minmax(292px,340px) minmax(0,1fr); gap:20px; align-items:start; }
+.panel { border:1px solid var(--line); border-radius:13px; background:var(--paper); }
+form { padding:20px; display:grid; gap:17px; }
+h2 { font-size:18px; }
+h3 { font-size:15px; }
+fieldset { min-width:0; margin:0; padding:0; border:0; }
+legend, label.field > span:first-child { font-weight:650; font-size:13px; }
+legend { margin-bottom:7px; }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border:1px solid var(--line); border-radius:8px; background:var(--field); }
+.choices label { position:relative; display:block; text-align:center; cursor:pointer; border-radius:5px; font-weight:650; }
+.choices input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.choices span { padding:7px 3px; display:block; border-radius:5px; }
+.choices input:checked + span { background:var(--accent); color:white; }
+.choices input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+.inputs { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.field { min-width:0; display:grid; gap:5px; }
+.box { display:flex; align-items:center; width:100%; border:1px solid #c6d6d1; border-radius:7px; background:var(--field); }
+.box:focus-within { outline:2px solid var(--accent); outline-offset:1px; }
+.box input { min-width:0; width:100%; padding:8px 4px 8px 9px; outline:none; border:0; background:none; color:var(--ink); font-family:Consolas,monospace; }
+.box input:focus-visible { outline:none; }
+.unit { flex:none; padding-right:8px; color:var(--muted); font-size:12px; }
+.options { display:grid; gap:10px; font-size:13px; }
+.check { display:flex; align-items:center; gap:7px; }
+input[type=checkbox] { accent-color:var(--accent); margin:0; width:16px; height:16px; }
+select { width:100%; min-height:35px; border:1px solid #c6d6d1; color:var(--ink); background:var(--field); border-radius:6px; padding:4px 7px; }
+.nav { display:flex; flex-wrap:wrap; gap:5px; max-width:1230px; margin:auto; padding:0 28px 12px; }
+.nav button { background:#1c4a42; color:#e6f6f0; border:1px solid #628378; border-radius:6px; padding:6px 13px; }
+.nav button[aria-pressed=true] { background:#e4f3ee; color:#073d36; border-color:#e4f3ee; font-weight:700; }
+.workspace { max-width:1480px; grid-template-columns:minmax(290px,330px) minmax(0,1fr); }
+.warning { background:#fff7e5; color:#684911; border:1px solid #e7cd93; padding:8px 11px; border-radius:6px; margin-top:8px; font-size:13px; }
+.data-group { border-top:1px solid var(--line); padding:8px 0; }
+.data-table { width:100%; border-collapse:collapse; font-size:13px; }
+.data-table :is(th,td) { padding:5px 6px; text-align:right; border-bottom:1px solid #edf1ef; }
+.data-table :is(th,td):first-child { text-align:left; }
+.data-table td:not(:first-child) { font:13px Consolas,monospace; }
+.analysis-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.analysis-toolbar button, .legend button { padding:5px 8px; color:var(--dark); background:var(--field); border:1px solid #b7cdc7; border-radius:6px; font-size:12px; }
+.analysis-toolbar button:disabled { opacity:.55; cursor:default; }
+.compare-picks { max-height:133px; overflow:auto; display:flex; flex-wrap:wrap; gap:7px 12px; padding:5px 2px; }
+.axis-input { width:100%; min-width:0; padding:6px; border:1px solid #c6d6d1; border-radius:5px; background:var(--field); }
+.plot-wrap { position:relative; width:100%; overflow:hidden; }
+#plot { width:100%; height:auto; display:block; touch-action:none; user-select:none; min-height:280px; }
+.plot-tip { position:absolute; background:#123832; color:#fff; padding:8px 10px; border-radius:6px; white-space:pre-line; pointer-events:none; font:12px/1.45 "Segoe UI",sans-serif; box-shadow:0 3px 8px #324b4533; }
+.legend { display:flex; flex-wrap:wrap; gap:6px; }
+.legend button[aria-pressed=false] { opacity:.55; text-decoration:line-through; }
+.legend i { display:inline-block; width:11px; height:3px; margin-right:5px; vertical-align:middle; background:var(--swatch); }
+.selected-list { display:flex; flex-wrap:wrap; gap:5px 16px; margin:8px 0; font-size:13px; }
+.selected-list div { border-bottom:1px solid var(--line); }
+.chart-config { margin:8px 0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.run { border:0; border-radius:8px; padding:10px; color:white; background:var(--accent); font-weight:700; }
+.run:hover { background:var(--dark); }
+.run:disabled { opacity:.65; cursor:wait; }
+.hint { color:var(--muted); margin:0; font-size:12px; }
+.output { min-width:0; display:grid; gap:14px; }
+.title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:1px 0; }
+.title-row span { font-size:13px; color:var(--muted); }
+.notice { padding:15px 18px; font-size:14px; }
+.error { background:#fff2ee; color:#822e20; border-color:#e8b8ae; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.card { padding:13px; min-width:0; min-height:92px; }
+.card:first-child { background:var(--soft); border-color:#adcec4; }
+.card b { display:block; font-size:13px; }
+.result-main { font:700 clamp(19px,2.7vw,29px)/1.3 Consolas,monospace; display:inline-block; margin-top:7px; }
+.result-unit { color:var(--muted); font-size:12px; margin-left:5px; white-space:nowrap; }
+.section { padding:15px 17px; }
+.chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; }
+canvas { display:block; width:100%; height:238px; margin-top:6px; }
+.metric-grid { display:grid; grid-template-columns:1fr 1fr; margin:8px 0 0; column-gap:22px; }
+.metric { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:7px 0; border-top:1px solid var(--line); }
+.metric dt { font-size:13px; }
+.metric dd { margin:0; font:13px Consolas,monospace; white-space:nowrap; }
+summary { font-size:14px; font-weight:650; cursor:pointer; }
+.command-tools { display:flex; justify-content:flex-end; padding-top:10px; }
+.copy { color:var(--dark); border:1px solid #b7cdc7; background:var(--field); border-radius:6px; padding:4px 9px; font-size:13px; }
+pre { overflow:auto; background:#ecf3f0; padding:12px; border-radius:7px; margin:8px 0 0; font:13px/1.6 Consolas,monospace; }
+[hidden] { display:none !important; }
+@media(max-width:775px) { main,.workspace { grid-template-columns:1fr; padding:16px; } .top { padding:19px 16px; } .nav { padding-left:16px; } }
+@media(max-width:460px) { .cards,.metric-grid { grid-template-columns:1fr; } canvas { height:200px; } }
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div><h1>gm/ID 器件查表 · 最终版</h1><p>TSMC 0.18 µm RF CMOS · V2.1 验收算法</p></div>
+  <div class="tech">TT · 27 °C · W = 5 µm</div>
+</div><nav class="nav" aria-label="工具模式">
+  <button type="button" data-page="size" aria-pressed="true">估算尺寸</button>
+  <button type="button" data-page="point" aria-pressed="false">查工作点</button>
+  <button type="button" data-page="analysis" aria-pressed="false">器件特性分析</button>
+</nav></header>
+<main id="query-page">
+<form class="panel" id="query">
+  <h2>查询条件</h2>
+  <fieldset><legend>器件</legend><div class="choices">
+    <label><input type="radio" name="device" value="nmos" checked><span>NMOS</span></label>
+    <label><input type="radio" name="device" value="pmos"><span>PMOS</span></label>
+  </div></fieldset>
+  <fieldset hidden><legend>方式</legend><div class="choices">
+    <label><input type="radio" name="mode" value="size" checked><span>估算尺寸</span></label>
+    <label><input type="radio" name="mode" value="point"><span>查工作点</span></label>
+  </div></fieldset>
+  <div class="inputs">
+    <label class="field"><span>沟道长度 L</span><span class="box"><input name="length" type="number" min=".18" max="2" step="any" value=".36" required><span class="unit">µm</span></span></label>
+    <label class="field"><span id="drain-label">VDS</span><span class="box"><input name="drain" type="number" min=".05" max="1.8" step="any" value=".6" required><span class="unit">V</span></span></label>
+    <label class="field"><span id="body-label">VSB</span><span class="box"><input name="body" type="number" min="0" max=".6" step="any" value="0" required><span class="unit">V</span></span></label>
+    <label class="field" data-mode="point" hidden><span id="gate-label">VGS</span><span class="box"><input name="gate" type="number" min="0" max="1.8" step="any" value=".6" required disabled><span class="unit">V</span></span></label>
+    <label class="field" data-mode="size"><span>目标 gm/ID</span><span class="box"><input name="target" type="number" step="any" value="15" required><span class="unit">V⁻¹</span></span></label>
+    <label class="field" data-mode="size"><span>目标 gm</span><span class="box"><input name="gm" type="number" step="any" value="150" required><span class="unit">µS</span></span></label>
+  </div>
+  <div class="options" data-mode="size">
+    <label class="check"><input name="saturation" type="checkbox" checked>参考栅压仅采用正饱和余量的解</label>
+    <label class="field"><span>有多个栅压解时</span>
+      <select name="branch"><option value="">提示我选择</option><option value="lowest_gate">最低栅压</option><option value="highest_gate">最高栅压</option></select>
+    </label>
+  </div>
+  <p class="hint" id="limits">L 0.18–2 µm · VSB 0–0.6 V<br>栅压和漏压上限随体偏置变化。</p>
+  <p class="hint" id="linked-workpoint" hidden></p>
+  <button type="submit" class="run" id="run">计算初始尺寸</button>
+</form>
+<section class="output" aria-label="查询结果">
+  <div class="title-row"><h2>查询结果</h2><span id="context"></span></div>
+  <div class="notice panel" id="status" role="status">填写参数后点击「计算初始尺寸」。</div>
+  <div class="cards" id="cards" hidden></div>
+  <section class="panel section" id="curve-panel" hidden>
+    <div class="chart-head"><h3 id="curve-title">gm/ID 与栅压</h3><span class="hint">圆点为当前工作点</span></div>
+    <canvas id="chart" role="img" aria-label="当前沟道长度和偏置下的 gm/ID 栅压曲线"></canvas>
+  </section>
+  <section class="panel section" id="detail" hidden>
+    <h3>工作点参数</h3><p class="hint" id="compare-widths"></p><div id="metrics"></div>
+    <div id="width-warnings"></div>
+    <p class="hint" id="advice"></p>
+  </section>
+  <details class="panel section" id="equivalent" hidden>
+    <summary>查看等效 Python 指令</summary>
+    <div class="command-tools"><button type="button" class="copy" id="copy">复制代码</button></div>
+    <pre id="code" tabindex="0"></pre>
+  </details>
+</section>
+</main>
+<main id="analysis-page" class="workspace" hidden>
+  <form id="analysis-form" class="panel">
+    <h2>曲线条件</h2>
+    <label class="field"><span>器件</span><select name="device"><option value="nmos">NMOS</option><option value="pmos">PMOS</option></select></label>
+    <label class="field"><span>曲线预设</span><select name="preset"></select></label>
+    <div class="inputs">
+      <label class="field"><span>横坐标</span><select name="x"></select></label>
+      <label class="field"><span>纵坐标</span><select name="y"></select></label>
+      <label class="field"><span>扫描变量</span><select name="scan"></select></label>
+      <label class="field"><span>多曲线比较变量</span><select name="compare"></select></label>
+    </div>
+    <fieldset id="compare-options" hidden><legend>比较取值</legend><div id="compare-picks" class="compare-picks"></div>
+      <label class="field" id="custom-compare"><span>自定义比较值（逗号分隔，覆盖勾选值）</span><input class="axis-input" name="custom" placeholder="例如 0.2, 0.6, 1.0"></label>
+    </fieldset>
+    <fieldset><legend>固定偏置</legend><div class="inputs" id="fixed-conditions"></div></fieldset>
+    <label class="field"><span>工作区</span><select name="region"><option value="all">全部有效点</option><option value="saturation">正饱和余量</option><option value="nonpositive">非正饱和余量</option></select></label>
+    <label class="field" id="analysis-branch" hidden><span>反查有多个栅压解时</span><select name="branch"><option value="">标为多解</option><option value="lowest_gate">最低栅压</option><option value="highest_gate">最高栅压</option></select></label>
+    <button type="submit" class="run" id="draw">绘制特性曲线</button>
+  </form>
+  <section class="output">
+    <div class="title-row"><h2>器件特性曲线</h2></div>
+    <div class="notice panel" id="analysis-status" role="status">选择预设或自定义坐标，再点击绘图。</div>
+    <section class="panel section" id="analysis-chart" hidden>
+      <div class="analysis-toolbar">
+        <label>X 轴 <select id="xscale" aria-label="X 轴比例"><option value="linear">线性</option><option value="log">对数</option></select></label>
+        <label>Y 轴 <select id="yscale" aria-label="Y 轴比例"><option value="linear">线性</option><option value="log">对数</option></select></label>
+        <label class="check"><input id="grid" type="checkbox" checked>网格</label>
+        <label class="check"><input id="reference" type="checkbox" checked>参考线</label>
+        <button type="button" id="reset-view">恢复视图</button>
+      </div>
+      <details><summary>坐标范围</summary><div class="chart-config">
+        <input class="axis-input" type="number" step="any" id="xmin" aria-label="X 最小值" placeholder="X 最小">
+        <input class="axis-input" type="number" step="any" id="xmax" aria-label="X 最大值" placeholder="X 最大">
+        <input class="axis-input" type="number" step="any" id="ymin" aria-label="Y 最小值" placeholder="Y 最小">
+        <input class="axis-input" type="number" step="any" id="ymax" aria-label="Y 最大值" placeholder="Y 最大">
+      </div><button type="button" id="apply-range" class="copy">应用范围</button></details>
+      <p class="hint">滚轮缩放 · 拖动平移 · 点击数据点选取工作点</p>
+      <div class="plot-wrap" id="plot-wrap"><svg id="plot" role="img" aria-label="器件特性曲线"></svg><div id="plot-tip" class="plot-tip" hidden></div></div>
+      <div class="legend" id="legend" aria-label="曲线图例"></div>
+      <p class="hint" id="analysis-counts"></p>
+      <div class="analysis-toolbar" aria-label="导出">
+        <button type="button" id="save-png">导出 PNG</button><button type="button" id="save-svg">导出 SVG</button>
+        <button type="button" id="save-csv">导出 CSV</button><button type="button" id="save-config">导出配置</button>
+      </div>
+    </section>
+    <section class="panel section" id="selected-point" hidden>
+      <h3>选中的工作点</h3><div class="selected-list" id="selected-list"></div>
+      <button type="button" id="use-point" class="copy">使用此工作点估算尺寸</button>
+    </section>
+  </section>
+</main>
+<script>
+const form = document.querySelector('#query');
+const el = id => document.getElementById(id);
+const field = name => form.elements.namedItem(name);
+const resultPanels = ['cards', 'curve-panel', 'detail', 'equivalent'];
+let plotted = null;
+let busy = false;
+let linkedGate = null;
+
+function setPage(mode) {
+  el('query-page').hidden = mode === 'analysis';
+  el('analysis-page').hidden = mode !== 'analysis';
+  document.querySelectorAll('[data-page]').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.page === mode)));
+  if (mode !== 'analysis') {
+    field('mode').value = mode;
+    updateForm();
+  }
+}
+
+function linkWorkpoint(device, point) {
+  field('device').value = device;
+  ['length','gate','drain','body','target'].forEach((name,index) => field(name).value = point[index+2]);
+  field('saturation').checked = point[11]>0;
+  linkedGate = point[3];
+  el('linked-workpoint').textContent = '已带入曲线所选栅压 ' + format(linkedGate) + ' V。输入目标 gm 后计算。';
+  el('linked-workpoint').hidden = false;
+  setPage('size');
+  field('gm').focus();
+}
+
+function notice(message, error = false) {
+  el('status').textContent = message;
+  el('status').hidden = !message;
+  el('status').classList.toggle('error', error);
+}
+
+function updateForm(reset = true) {
+  const mode = field('mode').value;
+  const pmos = field('device').value === 'pmos';
+  el('drain-label').textContent = pmos ? 'VSD' : 'VDS';
+  el('body-label').textContent = pmos ? 'VBS' : 'VSB';
+  el('gate-label').textContent = pmos ? 'VSG' : 'VGS';
+  el('limits').replaceChildren(
+    document.createTextNode('L 0.18–2 µm · ' + (pmos ? 'VBS' : 'VSB') + ' 0–0.6 V'),
+    document.createElement('br'), document.createTextNode('栅压和漏压上限随体偏置变化。')
+  );
+  for (const row of form.querySelectorAll('[data-mode]')) {
+    row.hidden = row.dataset.mode !== mode;
+    row.querySelectorAll('input,select').forEach(input => input.disabled = row.hidden);
+  }
+  el('run').textContent = mode === 'size' ? '计算初始尺寸' : '查询工作点';
+  if (reset) {
+    plotted = null;
+    resultPanels.forEach(id => el(id).hidden = true);
+    el('context').textContent = '';
+    notice('填写参数后点击「' + el('run').textContent + '」。');
+  }
+}
+
+function format(value) {
+  if (value === null) return '—';
+  const size = Math.abs(value);
+  return size && (size < 0.001 || size >= 10000)
+    ? value.toExponential(3) : Number(value.toPrecision(5)).toString();
+}
+
+function create(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function chart(data) {
+  if (!data) return;
+  const canvas = el('chart');
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = rect.width * ratio;
+  canvas.height = rect.height * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  const left = 39, right = rect.width - 13, top = 13, bottom = rect.height - 34;
+  const valid = data.curve.filter(row => row[1] !== null);
+  const xMax = Math.max(0.1, ...valid.map(row => row[0]));
+  const lowest = Math.min(0, ...valid.map(row => row[1]));
+  const highest = Math.max(5, ...valid.map(row => row[1]));
+  const yMin = Math.floor(lowest / 5) * 5;
+  const yMax = Math.ceil(highest / 5) * 5;
+  const x = value => left + (right - left) * value / xMax;
+  const y = value => bottom - (bottom - top) * (value - yMin) / (yMax - yMin);
+  ctx.font = '11px Consolas, monospace';
+  ctx.fillStyle = '#48615b';
+  ctx.strokeStyle = '#dbe6e2';
+  for (let i = 0; i <= 5; i++) {
+    const value = yMin + (yMax - yMin) * i / 5;
+    const row = y(value);
+    ctx.beginPath(); ctx.moveTo(left, row); ctx.lineTo(right, row); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(format(value), left - 6, row + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const value = xMax * i / 4;
+    const col = x(value);
+    ctx.beginPath(); ctx.moveTo(col, top); ctx.lineTo(col, bottom); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(value.toFixed(2), col, bottom + 15);
+  }
+  ctx.fillText(data.gate + ' [V]', (left + right) / 2, bottom + 30);
+  ctx.beginPath();
+  let active = false;
+  for (const [gate,value] of data.curve) {
+    if (value === null) { active = false; continue; }
+    if (active) ctx.lineTo(x(gate),y(value));
+    else ctx.moveTo(x(gate),y(value));
+    active = true;
+  }
+  ctx.strokeStyle = '#087466'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x(data.marker[0]), y(data.marker[1]), 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#cc4b20'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.stroke();
+}
+
+function render(result, inputs) {
+  el('context').textContent = inputs.device.toUpperCase() + ' · L = ' + inputs.length + ' µm';
+  el('cards').replaceChildren(...result.cards.map(([label,value,unit]) => {
+    const card = create('div', undefined, 'panel card');
+    card.append(create('b', label), create('span', format(value), 'result-main'),
+                create('span', unit, 'result-unit'));
+    return card;
+  }));
+  const sizing = inputs.mode === 'size';
+  el('compare-widths').textContent = sizing ? '参考宽度 ' + format(result.reference_width) +
+    ' µm · 估算宽度缩放系数 ' + format(result.scale) + ' · — 表示该参数使用参考工作点' :
+    '参考宽度 ' + format(result.reference_width) + ' µm';
+  el('metrics').replaceChildren(...result.groups.map(([title,rows], index) => {
+    const group = create('details', undefined, 'data-group');
+    group.open = index < 2;
+    const table = create('table',undefined,'data-table');
+    const head = create('tr');
+    ['参数','参考器件',...(sizing ? ['估算器件'] : [])].forEach(text=>head.append(create('th',text)));
+    const header = create('thead');
+    header.append(head);
+    table.append(header);
+    const body = create('tbody');
+    rows.forEach(([label,ref,estimated,unit]) => {
+      const tr = create('tr');
+      [label,...(sizing?[ref,estimated]:[ref]).map(v=>v===null ? '—' : format(v)+' '+unit)]
+        .forEach(v=>tr.append(create('td',v)));
+      body.append(tr);
+    });
+    table.append(body);
+    group.append(create('summary',title),table);
+    if (index===4) group.append(create('p','带符号的电容矩阵项为端口电荷对电压的导数，负号是模型符号约定。','hint'));
+    return group;
+  }));
+  el('width-warnings').replaceChildren(...result.warnings.map(text=>create('p',text,'warning')));
+  el('width-warnings').append(create('p','模型判据：' +
+    (result.margin>0 ? '饱和余量为正' : '饱和余量非正') + '。请单独检查本征增益。','hint'));
+  el('curve-title').textContent = 'gm/ID [V⁻¹] 与 ' + result.gate;
+  el('advice').textContent = inputs.mode === 'size'
+    ? '宽度使用多参考宽度反查，独立 OTA 宽度误差 P95 为 ' +
+      result.width_evidence + '%。ID、gm 显示目标值，其他估算列按宽度近似缩放。栅压为 5 µm 参考值。'
+    : '九项核心量使用 V2.1 算法。VTH、Vgsteff、Cgs、Cgb 沿用基础 LUT，边界缺少有效角点时留空。';
+  el('code').textContent = result.command;
+  resultPanels.forEach(id => el(id).hidden = false);
+  plotted = result;
+  chart(result);
+}
+
+form.addEventListener('change', event => {
+  if (['device','length','drain','body','target'].includes(event.target.name)) {
+    linkedGate = null; el('linked-workpoint').hidden = true;
+  }
+  if (!busy) updateForm();
+});
+document.querySelectorAll('[data-page]').forEach(button =>
+  button.addEventListener('click', () => setPage(button.dataset.page)));
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const inputs = {device:field('device').value, mode:field('mode').value,
+    branch:field('branch').value || null, saturation:field('saturation').checked, gate_hint:linkedGate};
+  ['length','drain','body','gm','target','gate'].forEach(name => inputs[name] = field(name).valueAsNumber);
+  busy = true;
+  const enabled = [...form.elements].filter(input => !input.disabled);
+  enabled.forEach(input => input.disabled = true);
+  plotted = null;
+  resultPanels.forEach(id => el(id).hidden = true);
+  el('context').textContent = '';
+  notice('正在读取查找表与计算工作点…');
+  try {
+    const response = await fetch('/query', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify(inputs)});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '查询失败。');
+    render(data, inputs);
+    notice('');
+  } catch (error) {
+    notice(error instanceof TypeError ? '本地查表程序未连接。请重新双击 Start-gmID.cmd。' : error.message, true);
+  } finally {
+    enabled.forEach(input => input.disabled = false);
+    busy = false;
+    updateForm(false);
+  }
+});
+el('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(el('code').textContent);
+    el('copy').textContent = '已复制';
+    setTimeout(() => el('copy').textContent = '复制代码', 1300);
+  } catch {
+    el('copy').textContent = '请选中代码后手动复制';
+  }
+});
+window.addEventListener('resize', () => chart(plotted));
+</script>
+<script src="/analysis.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "drawn_width_um": [0.22, 900.001],
+  "nominal_width_boundaries_um": [0.5, 1.2, 10],
+  "width_boundary_notice_um": 0.02,
+  "width_test_um": [1, 2, 5, 10],
+  "density_error_p95_pct": {"nmos": [10.03, 4.51, 1.49], "pmos": [19.09, 9.01, 3.38]},
+  "voltage_limit_basis": "Project scan constraint; foundry absolute maximum ratings are unconfirmed"
+}
